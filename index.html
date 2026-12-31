@@ -84,6 +84,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sofa);margin:0}
 </style>
 <div class="low"><div class="how">
 <div><h2>Kamerayı yerleştir</h2><p>Kamera kanepeyi, bagetleri ve ayaklarını birlikte görsün; sabit dursun, ışık bol olsun. Sonra bölgeleri minderlerin üstüne taşı.</p></div>
+<div><h2>Mikrofon ne yapar?</h2><p>Minderin çıkardığı sesten vuruşun tam anını ve şiddetini anlar; kamera nereye vurduğunu bulur. Vurunca seviye çubuğu eşik çizgisini geçmiyorsa eşiği düşür.</p></div>
 <div><h2>Kulaklık tak</h2><p>Hoparlörden çıkan davul sesi mikrofona dönerse kendi kendine vuruş başlatır. Bluetooth kulaklık belirgin gecikme ekler; kablolu kullan.</p></div>
 <div><h2>Vuruşlarını öğret</h2><p>Her bölgeye altı kez vurursun. Araç hem hareketi hem minderin sesini öğrenir. Kamerayı oynatırsan yeniden öğret.</p></div>
 <div><h2>Kendi sesini yükle</h2><div class="row"><select id="sz" aria-label="Sesi değişecek bölge"></select><label class="file">Ses dosyası seç<input id="sf" type="file" accept="audio/*"></label></div><p style="margin-top:8px">Sayfa yenilenince hazır seslere döner. Görüntü ve ses kaydedilmez; işleme bu tarayıcıda yapılır.</p></div>
@@ -116,7 +117,11 @@ const save=()=>{try{localStorage.setItem('kanepe',JSON.stringify({zones,model,mi
 const say=t=>$('msg').textContent=t;
 
 /* --- Sesler: her davul bir kez hesaplanır --- */
-let ac,master,bufs=[];
+let ac,master,hats,bufs=[];
+// iOS: mikrofon açılınca ses çıkışı değişir; türü bildir ve bağlamı yeniden kur
+const route=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};route('playback');
+function renew(){const o=ac;ac=null;hats=null;try{o?.close()}catch{}}
+addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
 function synth(i,sr){
  const metal=i<3||i===4,len=[2.4,2.6,.22,.55,1.6,.4,.8,.42,.42][i],N=len*sr|0,d=new Float32Array(N);
  let ph=0,lp=0,hp=0,px=0;const fs=[205,304,369,522,540,800].map(f=>f*[1.9,2.15,2.6,1,2.3][i]);
@@ -135,9 +140,8 @@ function audio(){
  if(!ac){ac=new (window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});
   const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;c.attack.value=.002;c.release.value=.09;
   master=ac.createGain();master.gain.value=.85;master.connect(c).connect(ac.destination);
-  bufs=Z.map((_,i)=>{const d=synth(i,ac.sampleRate),b=ac.createBuffer(1,d.length,ac.sampleRate);b.copyToChannel(d,0);return b})}
+  if(!bufs.length)bufs=Z.map((_,i)=>{const d=synth(i,ac.sampleRate),b=ac.createBuffer(1,d.length,ac.sampleRate);b.copyToChannel(d,0);return b})}
  if(ac.state!=='running')ac.resume();return ac}
-let hats;
 function play(i,v){audio();const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();
  s.buffer=bufs[i];s.playbackRate.value=1+rnd()*.012;f.type='lowpass';f.frequency.value=1800+17000*v*v;g.gain.value=.12+.88*Math.pow(v,1.5);
  s.connect(f).connect(g).connect(master);s.start();if(i===2){try{hats?.stop()}catch{}hats=s}}
@@ -213,7 +217,7 @@ async function listen(){const src=ac.createMediaStreamSource(stream),mute=ac.cre
  src.connect(det).connect(mute);knobs()}
 function heard(m){if(m.lev!=null){$('lev').firstElementChild.style.transform=`scaleX(${clamp((db(m.lev)+66)/66,0,1)})`;return}
  const v=clamp(.3+(db(m.hit)-+$('thr').value)/34,.3,1);
- setTimeout(()=>{if(!stream)return;const o=look();if(lesson)return learn(o,v);for(const i of decide(o))hit(i,v)},+$('wait').value)}
+ setTimeout(()=>{if(!stream)return;const o=look();if(lesson)return learn(o,v);const r=decide(o);for(const i of r)hit(i,v);say(r.length?'Vuruş: '+r.map(i=>Z[i].name).join(' + '):'Vuruş sesini duydum ama bölgelerde hareket görmedim. Pedleri vurduğun yerlere taşı.')},+$('wait').value)}
 
 /* --- Öğretme --- */
 let lesson=null;const EACH=6;
@@ -226,16 +230,17 @@ $('teach').onclick=()=>{if(lesson)return endLesson();if(!stream)return say('Önc
 $('skip').onclick=()=>step();$('forget').onclick=()=>{model=[];save();teachUI();say('Öğrendiklerimi sildim; artık yalnızca bölgelerdeki harekete bakıyorum.')};
 
 /* --- Aç / kapat --- */
-function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;try{det?.disconnect()}catch{}det=null;frames.length=0;prev=null;$('cam').hidden=true;$('start').textContent='Kamerayı ve mikrofonu aç';if(lesson)endLesson()}
-async function open(id){stopBeat();audio();$('start').disabled=true;say('İzin bekleniyor. İzin verince sayfa yenilenirse düğmeye bir kez daha bas.');
+function stop(){const was=!!stream;stream?.getTracks().forEach(t=>t.stop());stream=null;route('playback');if(was)renew();try{det?.disconnect()}catch{}det=null;frames.length=0;prev=null;$('cam').hidden=true;$('start').textContent='Kamerayı ve mikrofonu aç';if(lesson)endLesson()}
+async function open(id){stopBeat();audio();route('play-and-record');$('start').disabled=true;say('İzin bekleniyor. İzin verince sayfa yenilenirse düğmeye bir kez daha bas.');
  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:60},...(id?{deviceId:{exact:id}}:{})}});
-  stop();stream=s;const v=$('cam');v.srcObject=s;v.hidden=false;await v.play();await listen();watch();$('start').textContent='Kapat';
-  say(`Kamera ve mikrofon açık (saniyede ${Math.round(s.getVideoTracks()[0].getSettings().frameRate||30)} kare). Kulaklığını tak ve vur.`);
+  stop();route('play-and-record');renew();audio();stream=s;const v=$('cam');v.srcObject=s;v.hidden=false;await v.play();await listen();watch();$('start').textContent='Kapat';play(5,.7);
+  setTimeout(()=>{if(stream&&ac&&ac.state!=='running')say('Ses henüz başlamadı. Ekrana bir kez dokun.')},900);
+  say(`Kamera ve mikrofon açık (saniyede ${Math.round(s.getVideoTracks()[0].getSettings().frameRate||30)} kare). Az önce bir trampet sesi duymalıydın. Şimdi kanepeye vur.`);
   const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=s.getVideoTracks()[0].getSettings().deviceId;
   $('dev').replaceChildren(...L.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId,false,d.deviceId===cur)));$('dev').hidden=L.length<2;
  }catch(e){stop();say(e.name==='NotFoundError'?'Kamera ya da mikrofon bulunamadı.':e.name==='NotAllowedError'||!navigator.mediaDevices?'Kamera ve mikrofon burada açılamıyor. Sayfayı bilgisayarda, tarayıcıda aç. Pedler yine de dokunarak çalınır.':'Açılamadı: '+e.message)}
  $('start').disabled=false}
-$('start').onclick=()=>{if(stream){stop();say('Kamera ve mikrofon kapalı.')}else open()};
+$('start').onclick=()=>{if(stream){stop();audio();say('Kamera ve mikrofon kapalı.')}else open()};
 $('dev').onchange=e=>open(e.target.value);
 
 /* --- Örnek ritim --- */
