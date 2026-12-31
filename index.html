@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Kanepe davulu</title>
-<meta name="claude:search" content="Kanepeyi ve minderleri bateriye çeviren tarayıcı aracı. Kamera hareketi ve mikrofon vuruşları dokuz bölgeye eşlenir, her vuruş metal davul sesi çalar. Bölgeler sürüklenir, vuruşlar öğretilir, pedler dokunarak ya da klavyeyle de çalınır. Hardal zemin üstünde bordo kanepe çizimi. Air drum, virtual drum kit.">
+<meta name="claude:search" content="Kanepeyi ve minderleri bateriye çeviren tarayıcı aracı. Kamera hareketi dokuz bölgeye eşlenir, her vuruş metal davul sesi çalar. Bölgeler sürüklenir, pedler dokunarak ya da klavyeyle de çalınır. Hardal zemin üstünde bordo kanepe çizimi. Air drum, virtual drum kit.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -28,13 +28,12 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;a
 .pad{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;background:#1d1114a8;color:#fff;padding:0;min-height:0;font-size:clamp(13px,1.5vw,16px);line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad small{display:block;font-size:13px;font-weight:400}
 .pad.on{background:#fff;color:var(--ink)}
-.pad.teach{border-color:#ffdf3d;border-width:6px}
 .edit .pad{border-style:dashed;cursor:move}
 .pad i{display:none;position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:nwse-resize}
 .edit .pad i{display:block}
 </style>
 <header><h1>Kanepe davulu</h1><div class="row">
-<button id="start" class="main">Kamerayı ve mikrofonu aç</button>
+<button id="start" class="main">Kamerayı aç</button>
 <button id="beat" aria-pressed="false">Örnek ritim</button></div></header>
 <p id="msg" role="status">Pedlere dokunarak ya da klavyeyle hemen çalabilirsin.</p>
 <main><section>
@@ -67,15 +66,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sofa);margin:0}
 #lev i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
 </style>
 <section class="side">
-<div class="nums"><div><b id="n">0</b>vuruş</div><div><b id="t">0:00</b>süre</div><div><b id="lat">–</b>tahmini ses gecikmesi</div></div>
+<div class="nums"><div><b id="n">0</b>vuruş</div><div><b id="t">0:00</b>süre</div><div><b id="lat">–</b>ses çıkışı gecikmesi</div></div>
 <canvas id="log" role="img" aria-label="Son dört saniyenin vuruşları ve şiddetleri"></canvas>
-<div><label for="thr">Mikrofon eşiği <span id="thrv"></span></label><div id="lev"><div></div><i></i></div>
-<input id="thr" type="range" min="-60" max="-6" step="1" value="-34"></div>
-<div><label for="wait">Kamerayı bekleme <span id="waitv"></span></label>
-<input id="wait" type="range" min="0" max="100" step="5" value="35">
-<p style="font-size:14px">Az beklerse ses çabuk gelir, çok beklerse doğru bölgeyi bulması kolaylaşır.</p></div>
-<div class="row"><button id="teach">Vuruşlarımı öğret</button><button id="skip" hidden>Bu bölgeyi atla</button><button id="forget" hidden>Öğrendiklerini sil</button>
-<button id="dbl" aria-pressed="true">El ve ayak birlikte</button></div>
+<div><label for="sens">Hareket hassasiyeti <span id="sensv"></span></label><div id="lev"><div></div><i></i></div>
+<input id="sens" type="range" min="1" max="10" step="1" value="5">
+<p style="font-size:14px">Çubuk kameradaki hareketi gösterir. Vururken çizgiyi geçmeli, dururken altında kalmalı.</p></div>
 </section></main>
 <style>
 .low{background:var(--sofa);color:var(--pale)}.how{padding-block:32px;display:grid;gap:16px 36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
@@ -84,10 +79,9 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sofa);margin:0}
 </style>
 <div class="low"><div class="how">
 <div><h2>Kamerayı yerleştir</h2><p>Kamera kanepeyi, bagetleri ve ayaklarını birlikte görsün; sabit dursun, ışık bol olsun. Sonra bölgeleri minderlerin üstüne taşı.</p></div>
-<div><h2>Mikrofon ne yapar?</h2><p>Minderin çıkardığı sesten vuruşun tam anını ve şiddetini anlar; kamera nereye vurduğunu bulur. Vurunca seviye çubuğu eşik çizgisini geçmiyorsa eşiği düşür.</p></div>
-<div><h2>Kulaklık tak</h2><p>Hoparlörden çıkan davul sesi mikrofona dönerse kendi kendine vuruş başlatır. Bluetooth kulaklık belirgin gecikme ekler; kablolu kullan.</p></div>
-<div><h2>Vuruşlarını öğret</h2><p>Her bölgeye altı kez vurursun. Araç hem hareketi hem minderin sesini öğrenir. Kamerayı oynatırsan yeniden öğret.</p></div>
-<div><h2>Kendi sesini yükle</h2><div class="row"><select id="sz" aria-label="Sesi değişecek bölge"></select><label class="file">Ses dosyası seç<input id="sf" type="file" accept="audio/*"></label></div><p style="margin-top:8px">Sayfa yenilenince hazır seslere döner. Görüntü ve ses kaydedilmez; işleme bu tarayıcıda yapılır.</p></div>
+<div><h2>Yukarıdan aşağı vur</h2><p>Baget bölgenin içinde aşağı inip durunca ya da geri kalkınca davul çalar. Net ve kısa vur, vuruştan sonra bageti kaldır.</p></div>
+<div><h2>Yanlış çalıyorsa</h2><p>Vuruş kaçarsa hassasiyeti artır, boşuna çalarsa azalt. Pedleri küçük tut ve birbirinden uzaklaştır. Arkanda hareket eden biri olmasın.</p></div>
+<div><h2>Kendi sesini yükle</h2><div class="row"><select id="sz" aria-label="Sesi değişecek bölge"></select><label class="file">Ses dosyası seç<input id="sf" type="file" accept="audio/*"></label></div><p style="margin-top:8px">Sayfa yenilenince hazır seslere döner. Mikrofon kullanılmaz, görüntü kaydedilmez; işleme bu tarayıcıda yapılır.</p></div>
 </div></div>
 <style>
 /* Yatay telefon: kanepe solda ekrana sığar ve sabit kalır, gerisi sağda kayar */
@@ -111,16 +105,15 @@ const Z=[['Crash 1','Q',.17,.16,.115,.115,0,'#ff8d6b'],['Crash 2','P',.83,.16,.1
  .map(([name,key,x,y,rx,ry,foot,col])=>({name,key,x,y,rx,ry,foot,col}));
 const home=Z.map(({x,y,rx,ry})=>({x,y,rx,ry}));
 let S={};try{S=JSON.parse(localStorage.getItem('kanepe')||'{}')}catch{}
-let zones=S.zones?.length===9?S.zones:home.map(z=>({...z})),model=S.model||[],mirror=S.mirror??true,both=S.both??true;
-if(S.thr!=null)$('thr').value=S.thr;if(S.wait!=null)$('wait').value=S.wait;
-const save=()=>{try{localStorage.setItem('kanepe',JSON.stringify({zones,model,mirror,both,thr:+$('thr').value,wait:+$('wait').value}))}catch{}};
+let zones=S.zones?.length===9?S.zones:home.map(z=>({...z})),mirror=S.mirror??true;
+if(S.sens!=null)$('sens').value=S.sens;
+const save=()=>{try{localStorage.setItem('kanepe',JSON.stringify({zones,mirror,sens:+$('sens').value}))}catch{}};
 const say=t=>$('msg').textContent=t;
 
 /* --- Sesler: her davul bir kez hesaplanır --- */
 let ac,master,hats,bufs=[];
-// iOS: mikrofon açılınca ses çıkışı değişir; türü bildir ve bağlamı yeniden kur
+// iOS: sessiz modda da çalsın
 const route=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};route('playback');
-function renew(){const o=ac;ac=null;hats=null;try{o?.close()}catch{}}
 addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
 function synth(i,sr){
  const metal=i<3||i===4,len=[2.4,2.6,.22,.55,1.6,.4,.8,.42,.42][i],N=len*sr|0,d=new Float32Array(N);
@@ -153,10 +146,11 @@ function hit(i,v,silent){if(!silent)play(i,v);const now=performance.now();t0=t0|
 
 /* --- Pedler --- */
 $('pads').innerHTML=Z.map(z=>`<button class="pad">${z.name}<small>${z.key}</small><i></i></button>`).join('');
-const pads=[...document.querySelectorAll('.pad')];let editing=false,masks=[];
-const GW=96,GH=72;
+const pads=[...document.querySelectorAll('.pad')];let editing=false,near=[];
+const GW=96,GH=72,fresh=()=>({top:0,cy:0,down:0,fell:0,last:0,rest:-1e9});let state=Z.map(fresh);
 function layout(){zones.forEach((z,i)=>Object.assign(pads[i].style,{left:z.x*100+'%',top:z.y*100+'%',width:z.rx*200+'%',height:z.ry*200+'%'}));
- masks=zones.map(z=>{const m=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(((x+.5)/GW-z.x)**2/z.rx**2+((y+.5)/GH-z.y)**2/z.ry**2<1)m.push(y*GW+x);return m})}
+ // her bölge ve çevresi: [piksel, bölgenin içinde mi]
+ near=zones.map(z=>{const m=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const q=((x+.5)/GW-z.x)**2/z.rx**2+((y+.5)/GH-z.y)**2/z.ry**2;if(q<2.9)m.push([y*GW+x,q<1.15,y])}return m});state=zones.map(fresh)}
 pads.forEach((p,i)=>{let g;
  p.onpointerdown=e=>{e.preventDefault();if(!editing){const r=p.getBoundingClientRect(),d=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)/(r.width/2);hit(i,clamp(1-d*.5,.4,1));return}
   p.setPointerCapture(e.pointerId);g={x:e.clientX,y:e.clientY,z:{...zones[i]},size:e.target.tagName==='I'}};
@@ -171,76 +165,49 @@ const press=(b,v)=>b.setAttribute('aria-pressed',v);
 $('edit').onclick=()=>{editing=!editing;press($('edit'),editing);$('stage').classList.toggle('edit',editing);say(editing?'Pedi sürükle; köşesindeki yuvarlakla boyutlandır.':'Yerleşim kaydedildi.')};
 $('reset').onclick=()=>{zones=home.map(z=>({...z}));layout();save()};
 const setMir=()=>{press($('mir'),mirror);$('cam').classList.toggle('m',mirror)};
-$('mir').onclick=()=>{mirror=!mirror;setMir();prev=null;frames.length=0;if(model.length){model=[];teachUI();say('Görüntü döndü; öğrendiklerimi sildim, yeniden öğret.')}save()};
-$('dbl').onclick=()=>{both=!both;press($('dbl'),both);save()};press($('dbl'),both);
+$('mir').onclick=()=>{mirror=!mirror;setMir();prev=null;save()};
 
-/* --- Kamera: kareler arası fark --- */
+/* --- Kamera: hareket inişi durunca ya da dönünce vuruş --- */
 const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const cx=cv.getContext('2d',{willReadFrequently:true});
-let prev=null;const frames=[];
+let stream=null,prev=null,level=0,seenAt=0;
+const limit=()=>40*Math.pow(.75,+$('sens').value-6);
+function detect(d,now){
+ const base=limit(),dt=clamp((now-seenAt)/1000,.008,.1),found=[];seenAt=now;level*=.85;
+ near.forEach((m,i)=>{const z=state[i],foot=Z[i].foot,T=foot?base*.5:base;let e=0,inn=0,sy=0;for(const [k,a,y] of m){const v=d[k];if(v){e+=v;sy+=v*y;if(a)inn+=v}}
+  const n=Math.sqrt(m.length),amp=inn/n,all=e/n,cy=e?sy/e:z.cy;level=Math.max(level,amp);
+  const step=cy-z.cy,seen=all>T*.35&&z.all>T*.35;
+  const turn=seen&&step<-.35,halt=all<z.top*.4; // geri kalkış ya da duruş
+  if(z.fell>.9&&z.in>T&&z.share>.4&&(foot||z.fast>26)&&(turn||halt)&&now-z.rest>110){found.push({i,p:z.in*z.share,v:z.fell,amp:z.in/(foot?.5:1)});z.rest=now;z.fell=z.top=z.in=z.fast=0}
+  if(seen&&step>.25){z.fell+=step;z.fast=Math.max(z.fast||0,step/dt);z.top=Math.max(z.top*.9,all);z.in=Math.max((z.in||0)*.75,amp);z.share=e?inn/e:0;z.last=now}
+  else if(turn||now-z.last>110){z.fell=z.top=z.in=z.fast=0}
+  z.cy=cy;z.all=all});
+ // aynı hareketi gören komşulardan yalnızca en güçlüsü çalar
+ found.sort((a,b)=>b.p-a.p);const ok=[];
+ for(const f of found){const a=zones[f.i];if([...ok.map(o=>o.i),...state.map((z,i)=>now-z.fired<90?i:-1).filter(i=>i>=0)].some(j=>{const b=zones[j];return Math.hypot((a.x-b.x)/(a.rx+b.rx),(a.y-b.y)/(a.ry+b.ry))<1.35}))continue;ok.push(f)}
+ for(const f of ok)state[f.i].fired=now;
+ return ok.map(f=>({i:f.i,v:clamp(.45+.22*Math.log2(f.amp/base)+.02*f.v,.4,1)}))}
 function frame(){const v=$('cam'),w=v.videoWidth,h=v.videoHeight;if(!w)return;
  let sw=w,sh=h;if(w/h>4/3)sw=h*4/3;else sh=w*3/4;
  cx.setTransform(mirror?-1:1,0,0,1,mirror?GW:0,0);cx.drawImage(v,(w-sw)/2,(h-sh)/2,sw,sh,0,0,GW,GH);
  const p=cx.getImageData(0,0,GW,GH).data,g=new Float32Array(GW*GH);for(let i=0;i<g.length;i++)g[i]=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;
- if(prev){const d=new Float32Array(g.length);for(let i=0;i<d.length;i++){const q=Math.abs(g[i]-prev[i]);d[i]=q>14?q:0}
-  frames.push({t:performance.now(),d});if(frames.length>14)frames.shift()}
+ if(prev){const d=new Float32Array(g.length);let c=0;for(let i=0;i<d.length;i++){const q=Math.abs(g[i]-prev[i]);if(q>14){d[i]=q;c++}}
+  if(c>d.length*.5)state=zones.map(fresh); // kamera sarsıldı ya da ışık değişti
+  else if(!editing)for(const k of detect(d,performance.now()))hit(k.i,k.v)
+  $('lev').firstElementChild.style.transform=`scaleX(${clamp(level/200,0,1)})`}
  prev=g}
-function watch(){const v=$('cam'),loop=()=>{if(!stream)return;frame();next()},next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop);next()}
-const unit=a=>{let s=0;for(const v of a)s+=v*v;s=Math.sqrt(s)||1;return a.map(v=>v/s)},dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
-function look(){ // son ~130 ms'deki hareket; yeni kareler daha ağır
- const now=performance.now(),m=new Float32Array(GW*GH);for(const f of frames){const a=now-f.t;if(a<130){const w=1-a/190;for(let i=0;i<m.length;i++)m[i]+=f.d[i]*w}}
- const score=masks.map(k=>{let s=0;for(const i of k)s+=m[i];return s/Math.sqrt(k.length||1)});
- const cell=new Array(192).fill(0);for(let i=0;i<m.length;i++)cell[((i/GW|0)/6|0)*16+(i%GW/6|0)]+=m[i];
- const fr=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(fr);const sp=new Array(12).fill(0),hz=ac.sampleRate/an.fftSize;
- for(let i=1;i<fr.length;i++){const b=clamp(Math.floor(Math.log2(i*hz/50)*1.5),0,11);sp[b]+=10**(fr[i]/20)}
- return{score,cell:unit(cell),sp:unit(sp)}}
-function decide(o){const s=o.score,top=(f)=>s.reduce((b,v,i)=>f(i)&&(b<0||v>s[b])?i:b,-1);let a=-1;
- if(new Set(model.map(m=>m.i)).size>1){const by={};for(const m of model)(by[m.i]??=[]).push(.65*dot(o.cell,m.c)+.35*dot(o.sp,m.s));
-  let best=.45;for(const i in by){const q=by[i].sort((x,y)=>y-x).slice(0,3),v=q.reduce((x,y)=>x+y)/q.length;if(v>best){best=v;a=+i}}}
- if(a<0){a=top(()=>true);if(s[a]<25)return[]}
- const r=[a];if(both){const b=top(i=>Z[i].foot!==Z[a].foot);if(s[b]>60&&s[b]>s[a]*.6)r.push(b)}return r}
-
-/* --- Mikrofon: ani yükseliş algılama --- */
-const DET=`class D{constructor(sr){this.sr=sr;this.fl=1e-4;this.hold=0;this.pk=0;this.n=0;this.x=0;this.y=0;this.m=0;this.c=0;this.thr=.02;this.a=1-6.283*60/sr}
-run(b,out){let e=0,p=0;for(let i=0;i<b.length;i++){const x=b[i];this.y=this.a*(this.y+x-this.x);this.x=x;const v=Math.abs(this.y);e+=v*v;if(v>p)p=v}
-e=Math.sqrt(e/b.length);const s=b.length/this.sr;this.m=Math.max(this.m,p);
-if(this.n>0){this.pk=Math.max(this.pk,p);if((this.n-=s)<=0)out({hit:this.pk})}
-else if(this.hold<=0&&p>this.thr&&e>this.fl*3){this.n=.006;this.pk=p;this.hold=.075}
-this.hold-=s;this.fl+=(e-this.fl)*(e>this.fl?s/.06:s/.09);if(this.fl<1e-5)this.fl=1e-5;
-if((this.c+=s)>.05){out({lev:this.m});this.m=0;this.c=0}}}`;
-let stream,an,det,setThr=()=>{};
-const db=v=>20*Math.log10(v+1e-6);
-async function listen(){const src=ac.createMediaStreamSource(stream),mute=ac.createGain();mute.gain.value=0;mute.connect(ac.destination);
- an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;src.connect(an);
- try{const u=URL.createObjectURL(new Blob([DET+`registerProcessor('d',class extends AudioWorkletProcessor{constructor(){super();this.d=new D(sampleRate);this.port.onmessage=e=>this.d.thr=e.data}process(i){if(i[0][0])this.d.run(i[0][0],m=>this.port.postMessage(m));return true}})`],{type:'text/javascript'}));
-  await ac.audioWorklet.addModule(u);det=new AudioWorkletNode(ac,'d');det.port.onmessage=e=>heard(e.data);setThr=v=>det.port.postMessage(v)}
- catch{const D=(0,eval)('('+DET+')'),d=new D(ac.sampleRate);det=ac.createScriptProcessor(256,1,1);det.onaudioprocess=e=>d.run(e.inputBuffer.getChannelData(0),heard);setThr=v=>d.thr=v}
- src.connect(det).connect(mute);knobs()}
-function heard(m){if(m.lev!=null){$('lev').firstElementChild.style.transform=`scaleX(${clamp((db(m.lev)+66)/66,0,1)})`;return}
- const v=clamp(.3+(db(m.hit)-+$('thr').value)/34,.3,1);
- setTimeout(()=>{if(!stream)return;const o=look();if(lesson)return learn(o,v);const r=decide(o);for(const i of r)hit(i,v);say(r.length?'Vuruş: '+r.map(i=>Z[i].name).join(' + '):'Vuruş sesini duydum ama bölgelerde hareket görmedim. Pedleri vurduğun yerlere taşı.')},+$('wait').value)}
-
-/* --- Öğretme --- */
-let lesson=null;const EACH=6;
-function teachUI(){pads.forEach((p,i)=>p.classList.toggle('teach',lesson?.i===i));$('skip').hidden=!lesson;$('teach').textContent=lesson?'Öğretmeyi bitir':model.length?'Yeniden öğret':'Vuruşlarımı öğret';$('forget').hidden=!model.length||!!lesson;
- if(lesson)say(`${Z[lesson.i].name}: ${EACH-lesson.n} kez daha vur. Bu sırada davul sesi çıkmaz.`)}
-function endLesson(){const k=lesson.got;lesson=null;const enough=new Set(k.map(m=>m.i)).size>1;if(enough)model=k;teachUI();save();say(enough?'Öğrendim. Şimdi çal.':'En az iki bölge gerekli; önceki ayar duruyor.')}
-function step(){lesson.n=0;if(++lesson.i>8)endLesson();else teachUI()}
-function learn(o,v){if(!lesson)return;const r=a=>a.map(x=>+x.toFixed(3));lesson.got.push({i:lesson.i,c:r(o.cell),s:r(o.sp)});hit(lesson.i,v,true);if(++lesson.n>=EACH)step();else teachUI()}
-$('teach').onclick=()=>{if(lesson)return endLesson();if(!stream)return say('Önce kamerayı ve mikrofonu aç.');stopBeat();lesson={i:0,n:0,got:[]};teachUI()};
-$('skip').onclick=()=>step();$('forget').onclick=()=>{model=[];save();teachUI();say('Öğrendiklerimi sildim; artık yalnızca bölgelerdeki harekete bakıyorum.')};
+function watch(me){const v=$('cam'),loop=()=>{if(stream!==me)return;frame();next()},next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop);next()}
 
 /* --- Aç / kapat --- */
-function stop(){const was=!!stream;stream?.getTracks().forEach(t=>t.stop());stream=null;route('playback');if(was)renew();try{det?.disconnect()}catch{}det=null;frames.length=0;prev=null;$('cam').hidden=true;$('start').textContent='Kamerayı ve mikrofonu aç';if(lesson)endLesson()}
-async function open(id){stopBeat();audio();route('play-and-record');$('start').disabled=true;say('İzin bekleniyor. İzin verince sayfa yenilenirse düğmeye bir kez daha bas.');
- try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:60},...(id?{deviceId:{exact:id}}:{})}});
-  stop();route('play-and-record');renew();audio();stream=s;const v=$('cam');v.srcObject=s;v.hidden=false;await v.play();await listen();watch();$('start').textContent='Kapat';play(5,.7);
-  setTimeout(()=>{if(stream&&ac&&ac.state!=='running')say('Ses henüz başlamadı. Ekrana bir kez dokun.')},900);
-  say(`Kamera ve mikrofon açık (saniyede ${Math.round(s.getVideoTracks()[0].getSettings().frameRate||30)} kare). Az önce bir trampet sesi duymalıydın. Şimdi kanepeye vur.`);
-  const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=s.getVideoTracks()[0].getSettings().deviceId;
-  $('dev').replaceChildren(...L.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId,false,d.deviceId===cur)));$('dev').hidden=L.length<2;
- }catch(e){stop();say(e.name==='NotFoundError'?'Kamera ya da mikrofon bulunamadı.':e.name==='NotAllowedError'||!navigator.mediaDevices?'Kamera ve mikrofon burada açılamıyor. Sayfayı bilgisayarda, tarayıcıda aç. Pedler yine de dokunarak çalınır.':'Açılamadı: '+e.message)}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;prev=null;state=zones.map(fresh);$('cam').hidden=true;$('start').textContent='Kamerayı aç'}
+async function open(id){stopBeat();audio();$('start').disabled=true;say('Kamera izni bekleniyor. İzin verince sayfa yenilenirse düğmeye bir kez daha bas.');
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:60},...(id?{deviceId:{exact:id}}:{facingMode:'user'})}});
+  stop();stream=s;const v=$('cam');v.srcObject=s;v.hidden=false;await v.play();audio();watch(s);$('start').textContent='Kapat';
+  const cur=s.getVideoTracks()[0].getSettings();say(`Kamera açık (saniyede ${Math.round(cur.frameRate||30)} kare). Pedleri minderlerin üstüne taşı ve vur.`);
+  const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $('dev').replaceChildren(...L.map((d,i)=>new Option(d.label||'Kamera '+(i+1),d.deviceId,false,d.deviceId===cur.deviceId)));$('dev').hidden=L.length<2;
+ }catch(e){stop();say(e.name==='NotFoundError'?'Kamera bulunamadı.':e.name==='NotAllowedError'||!navigator.mediaDevices?'Kamera burada açılamıyor. Sayfayı Safari ya da Chrome’da aç ve kamera izni ver. Pedler yine de dokunarak çalınır.':'Açılamadı: '+e.message)}
  $('start').disabled=false}
-$('start').onclick=()=>{if(stream){stop();audio();say('Kamera ve mikrofon kapalı.')}else open()};
+$('start').onclick=()=>{if(stream){stop();say('Kamera kapalı.')}else open()};
 $('dev').onchange=e=>open(e.target.value);
 
 /* --- Örnek ritim --- */
@@ -249,8 +216,8 @@ function stopBeat(){clearInterval(bt);bt=0;press($('beat'),false)}
 $('beat').onclick=()=>{if(bt)return stopBeat();audio();bn=0;press($('beat'),true);bt=setInterval(()=>PAT[bn++%16].forEach(i=>hit(i,i===2?.55:.85)),105)};
 
 /* --- Ayarlar, ses dosyası, çizelge --- */
-function knobs(){const t=+$('thr').value;$('thrv').textContent=t+' dB';$('waitv').textContent=$('wait').value+' ms';$('lev').querySelector('i').style.left=(t+66)/66*100+'%';setThr(10**(t/20))}
-$('thr').oninput=$('wait').oninput=()=>{knobs();save()};
+function knobs(){$('sensv').textContent=$('sens').value+' / 10';$('lev').querySelector('i').style.left=clamp(limit()/200,0,.99)*100+'%'}
+$('sens').oninput=()=>{knobs();save()};
 $('sz').innerHTML=Z.map((z,i)=>`<option value="${i}">${z.name}</option>`).join('');
 $('sf').onchange=async e=>{const f=e.target.files[0],i=+$('sz').value;if(!f)return;try{audio();bufs[i]=await ac.decodeAudioData(await f.arrayBuffer());hit(i,.9);say(Z[i].name+' artık senin sesinle çalıyor.')}catch{say('Bu ses dosyası okunamadı.')}e.target.value=''};
 const L=$('log'),q=L.getContext('2d');
@@ -260,9 +227,9 @@ function draw(){const w=L.clientWidth,h=L.clientHeight,r=Math.min(2,devicePixelR
   for(const k of hits)if(k.i===i){last=k;const x=x1-(now-k.t)/4000*(x1-x0);if(x>x0){const b=rh*.72*k.v;q.fillRect(x-4,y+rh*.34-b,4,b)}}
   if(last&&now-last.t<4000)q.fillText(Math.round(last.v*127),x1+10,y)});
  if(t0){const s=(now-t0)/1000|0;$('t').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
- if(ac)$('lat').textContent='~'+Math.round(((ac.baseLatency||0)+(ac.outputLatency||0))*1000+(stream?+$('wait').value+9:0))+' ms';
+ if(ac)$('lat').textContent='~'+Math.round(((ac.baseLatency||0)+(ac.outputLatency||0))*1000)+' ms';
  requestAnimationFrame(draw)}
-setMir();layout();knobs();teachUI();draw();
+setMir();layout();knobs();draw();
 addEventListener('pagehide',()=>stream&&stop());
 }
 </script></body></html>
