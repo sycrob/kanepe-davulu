@@ -88,6 +88,20 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sofa);margin:0}
 <div><h2>Vuruşlarını öğret</h2><p>Her bölgeye altı kez vurursun. Araç hem hareketi hem minderin sesini öğrenir. Kamerayı oynatırsan yeniden öğret.</p></div>
 <div><h2>Kendi sesini yükle</h2><div class="row"><select id="sz" aria-label="Sesi değişecek bölge"></select><label class="file">Ses dosyası seç<input id="sf" type="file" accept="audio/*"></label></div><p style="margin-top:8px">Sayfa yenilenince hazır seslere döner. Görüntü ve ses kaydedilmez; işleme bu tarayıcıda yapılır.</p></div>
 </div></div>
+<style>
+/* Yatay telefon: kanepe solda ekrana sığar ve sabit kalır, gerisi sağda kayar */
+@media (orientation:landscape) and (max-height:540px){
+body{display:grid;grid-template-columns:min(58vw,calc((100vh - 16px)*4/3)) minmax(0,1fr);column-gap:14px;align-items:start}
+@supports (height:100dvh){body{grid-template-columns:min(58vw,calc((100dvh - 16px)*4/3)) minmax(0,1fr)}}
+main,main>section:first-child{display:contents}
+#stage{grid-column:1;grid-row:1/span 4;position:sticky;top:8px;margin:8px 0 8px 8px}
+header,#msg,#stage+.row,.side{grid-column:2;width:100%;margin:0!important;padding:0 12px 0 0}
+header{grid-row:1;padding-top:8px;gap:8px}#msg{grid-row:2;padding-block:8px;font-size:14px;line-height:1.35}
+#stage+.row{grid-row:3}.side{grid-row:4;gap:14px;padding-block:14px}.low{grid-column:1/-1;grid-row:5}
+h1{font-size:28px}header .row{width:100%}button,select{padding:8px 12px;font-size:14px}select{font-size:16px}
+.pad{padding:0;font-size:13px}#log{height:216px}.nums{gap:16px;font-size:13px}.nums b{font-size:26px}
+}
+</style>
 <script>
 {
 const $=i=>document.getElementById(i),rnd=()=>Math.random()*2-1,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
